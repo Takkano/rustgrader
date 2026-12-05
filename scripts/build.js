@@ -1,0 +1,11 @@
+import {cp,mkdir,readFile,rm,writeFile} from 'node:fs/promises';
+import {validateConfig} from '../js/config.js';
+const errors=validateConfig();if(errors.length)throw Error(errors.join('\n'));
+await rm('dist',{recursive:true,force:true});await mkdir('dist/js',{recursive:true});
+for(const file of ['index.html','style.css','README.md','FR-MATRIX.md']) await cp(file,`dist/${file}`);
+await cp('assets','dist/assets',{recursive:true});
+for(const file of ['config.js','domain.js','storage.js','app.js','activity.js','upgrade-wheel.js']) await cp(`js/${file}`,`dist/js/${file}`);
+const platform=(await readFile('js/platform.js','utf8')).replace("import {DEV_MODE} from './env.js';\n",'').replace(" if(DEV_MODE){const {createDevPlatform}=await import('./dev-adapter.js');return createDevPlatform()}\n",'');
+await writeFile('dist/js/platform.js',platform);
+const env=(await readFile('js/env.js','utf8')).replace('DEV_MODE=true','DEV_MODE=false');await writeFile('dist/js/env.js',env);
+console.log('Production build created at dist/ (dev mock disabled).');

@@ -1,0 +1,36 @@
+import {ITEMS,CASES,MISSION_TARGETS,MISSION_TIME_TARGETS,MISSION_REWARDS,validateItems,validateCase} from './config.js';
+export const ITEM_BY_ID=new Map(ITEMS.map(x=>[x.id,x]));
+export const freshState=()=>({schema:1,revision:0,balance:1000,inventory:[],opened:0,upgrades:{attempts:0,successes:0},activeSeconds:0,claimed:{cases:0,upgrades:0,time:0},rewardOperations:[]});
+const copy=s=>structuredClone(s);
+export function validateState(value){
+ if(!value||typeof value!=='object'||Array.isArray(value)||value.schema!==1)throw Error('Неизвестная или повреждённая версия сохранения');
+ const int=n=>Number.isSafeInteger(n)&&n>=0;
+ if(!int(value.revision)||!int(value.balance)||!int(value.opened)||!int(value.activeSeconds)||!value.upgrades||!int(value.upgrades.attempts)||!int(value.upgrades.successes)||value.upgrades.successes>value.upgrades.attempts||!value.claimed||!['cases','upgrades','time'].every(k=>int(value.claimed[k])&&value.claimed[k]<=4)||!Array.isArray(value.inventory))throw Error('Сохранение содержит некорректные игровые данные');
+ const seen=new Set();for(const entry of value.inventory){if(!entry||typeof entry.instanceId!=='string'||!entry.instanceId||seen.has(entry.instanceId)||!ITEM_BY_ID.has(entry.itemId))throw Error('Сохранение содержит неизвестный или повторный экземпляр предмета');seen.add(entry.instanceId)}
+ const rewardOperations=value.rewardOperations??[];if(!Array.isArray(rewardOperations)||rewardOperations.some(x=>typeof x!=='string')||new Set(rewardOperations).size!==rewardOperations.length)throw Error('Сохранение содержит некорректную историю рекламных наград');
+ return {...structuredClone(value),rewardOperations:[...rewardOperations]};
+}
+export function openCase(state,caseId,roll=Math.random(),{items=ITEMS,cases=CASES}={}){
+ const itemErrors=validateItems(items);if(itemErrors.length)throw Error(itemErrors.join('; '));if(!Array.isArray(cases))throw Error('Список кейсов должен быть массивом');if(!Number.isFinite(roll)||roll<0||roll>=1)throw Error('Случайный результат вне допустимого диапазона');const c=cases.find(x=>x?.id===caseId);if(!c)throw Error('Кейс не найден');const caseErrors=validateCase(c,items);if(caseErrors.length)throw Error(caseErrors.join('; '));if(state.balance<c.price)throw Error(`Не хватает ${c.price-state.balance} монет`);
+ const target=roll*100;let acc=0,index=0;for(;index<c.weights.length-1;index++){acc+=c.weights[index];if(target<acc)break}const itemId=c.itemIds[index];
+ const next=copy(state);next.balance-=c.price;next.inventory.push({instanceId:crypto.randomUUID(),itemId});next.opened++;next.revision++;return {state:next,item:ITEM_BY_ID.get(itemId)};
+}
+export function openCases(state,caseId,count,rolls=Array.from({length:count},()=>Math.random()),{items=ITEMS,cases=CASES}={}){
+ if(!Number.isSafeInteger(count)||count<1||count>10)throw Error('Количество открытий должно быть от 1 до 10');
+ if(!Array.isArray(rolls)||rolls.length!==count||rolls.some(r=>!Number.isFinite(r)||r<0||r>=1))throw Error('Некорректные результаты открытия');
+ const itemErrors=validateItems(items);if(itemErrors.length)throw Error(itemErrors.join('; '));
+ if(!Array.isArray(cases))throw Error('Список кейсов должен быть массивом');
+ const c=cases.find(x=>x?.id===caseId);if(!c)throw Error('Кейс не найден');const caseErrors=validateCase(c,items);if(caseErrors.length)throw Error(caseErrors.join('; '));
+ const total=c.price*count;if(!Number.isSafeInteger(total)||state.balance<total)throw Error(`Не хватает ${total-state.balance} монет`);
+ const results=rolls.map(roll=>{const target=roll*100;let acc=0,index=0;for(;index<c.weights.length-1;index++){acc+=c.weights[index];if(target<acc)break}const item=items.find(x=>x.id===c.itemIds[index]);return {instanceId:crypto.randomUUID(),itemId:item.id,item}});
+ const next=copy(state);next.balance-=total;next.inventory.push(...results.map(({instanceId,itemId})=>({instanceId,itemId})));next.opened+=count;next.revision++;
+ return {state:next,case:c,count,total,results};
+}
+export function sellItems(state,instanceIds){if(!Array.isArray(instanceIds)||instanceIds.length<1||new Set(instanceIds).size!==instanceIds.length)throw Error('Список предметов для продажи некорректен');const owned=new Map(state.inventory.map(x=>[x.instanceId,x]));if(instanceIds.some(id=>!owned.has(id)))throw Error('Один или несколько предметов уже недоступны');const total=instanceIds.reduce((sum,id)=>sum+ITEM_BY_ID.get(owned.get(id).itemId).value,0);const sold=new Set(instanceIds);const next=copy(state);next.inventory=next.inventory.filter(x=>!sold.has(x.instanceId));next.balance+=total;next.revision++;return {state:next,total};}
+export function sellItem(state,instanceId){const i=state.inventory.findIndex(x=>x.instanceId===instanceId);if(i<0)throw Error('Этот экземпляр уже недоступен');const n=copy(state),[entry]=n.inventory.splice(i,1);n.balance+=ITEM_BY_ID.get(entry.itemId).value;n.revision++;return n}
+export function upgradeChance(state,instanceIds,targetId,topUp){const unique=new Set(instanceIds);if(unique.size!==instanceIds.length||instanceIds.length<1||instanceIds.length>6)throw Error('Выберите от 1 до 6 разных экземпляров');if(instanceIds.some(id=>!state.inventory.some(x=>x.instanceId===id)))throw Error('Предмет отсутствует в инвентаре');if(!Number.isSafeInteger(topUp)||topUp<0||topUp>state.balance)throw Error('Доплата должна быть целым числом в пределах баланса');const target=ITEM_BY_ID.get(targetId);if(!target)throw Error('Цель не найдена');const stake=instanceIds.reduce((sum,id)=>sum+ITEM_BY_ID.get(state.inventory.find(x=>x.instanceId===id).itemId).value,topUp);return {stake,chance:stake/target.value*100,target};}
+export function upgrade(state,instanceIds,targetId,topUp,roll=Math.random()) {const q=upgradeChance(state,instanceIds,targetId,topUp);if(q.chance>75)throw Error('Шанс выше ограничения 75%');const n=copy(state);if(n.balance<topUp)throw Error('Недостаточно монет');n.balance-=topUp;n.inventory=n.inventory.filter(x=>!instanceIds.includes(x.instanceId));n.upgrades.attempts++;const success=roll*100<q.chance;if(success){n.inventory.push({instanceId:crypto.randomUUID(),itemId:targetId});n.upgrades.successes++}n.revision++;return {state:n,success,target:q.target,stake:q.stake,chance:q.chance};}
+export function claimMission(state,type){if(!['cases','upgrades','time'].includes(type))throw Error('Миссия не найдена');const count=type==='cases'?state.opened:type==='upgrades'?state.upgrades.attempts:state.activeSeconds;const stage=state.claimed[type],target=type==='time'?MISSION_TIME_TARGETS[stage]:MISSION_TARGETS[stage];if(stage>=4||count<target)throw Error('Награда пока недоступна');const n=copy(state);n.claimed[type]++;n.balance+=MISSION_REWARDS[stage];n.revision++;return n}
+export function addActiveTime(state,seconds){const n=copy(state);n.activeSeconds+=Math.max(0,Math.floor(seconds));return n}
+export function inventoryValue(s){return s.inventory.reduce((a,x)=>a+(ITEM_BY_ID.get(x.itemId)?.value||0),0)}
+export function grantAdReward(state,operationId){if(!operationId)throw Error('Неизвестная операция рекламы');if(state.rewardOperations?.includes(operationId))return {state,applied:false};const n=copy(state);n.balance+=1000;n.rewardOperations=[...(n.rewardOperations||[]),operationId].slice(-100);n.revision++;return {state:n,applied:true}}

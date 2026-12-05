@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="wall" x2="0" y2="1"><stop stop-color="#191b1c"/><stop offset=".62" stop-color="#111314"/><stop offset="1" stop-color="#090a0b"/></linearGradient>
+    <linearGradient id="floor" x2="0" y2="1"><stop stop-color="#171514"/><stop offset="1" stop-color="#080909"/></linearGradient>
+    <linearGradient id="beam"><stop stop-color="#33241e"/><stop offset=".5" stop-color="#1d1917"/><stop offset="1" stop-color="#36251d"/></linearGradient>
+    <linearGradient id="crate" x2="0" y2="1"><stop stop-color="#292521"/><stop offset="1" stop-color="#111314"/></linearGradient>
+    <radialGradient id="haze"><stop stop-color="#a74e25" stop-opacity=".24"/><stop offset="1" stop-color="#a74e25" stop-opacity="0"/></radialGradient>
+    <pattern id="grain" width="72" height="72" patternUnits="userSpaceOnUse"><path d="M0 18h72M0 54h72" stroke="#fff" stroke-opacity=".018"/><circle cx="12" cy="11" r="1" fill="#fff" fill-opacity=".05"/><circle cx="59" cy="43" r="1" fill="#fff" fill-opacity=".035"/></pattern>
+    <g id="box"><rect width="124" height="102" rx="4" fill="url(#crate)" stroke="#4a3b30" stroke-width="3"/><path d="M8 12h108M8 90h108M18 8v86M106 8v86" stroke="#76604c" stroke-opacity=".34" stroke-width="5"/><path d="M25 28h74M25 39h57" stroke="#b66a37" stroke-opacity=".45" stroke-width="3"/><rect x="46" y="56" width="32" height="19" rx="2" fill="#35241b" stroke="#865333" stroke-opacity=".6"/></g>
+  </defs>
+  <path fill="url(#wall)" d="M0 0h1600v760H0z"/>
+  <ellipse cx="820" cy="365" rx="780" ry="540" fill="url(#haze)"/>
+  <path fill="#0a0b0c" d="M0 112h1600v24H0zm0 254h1600v18H0z"/>
+  <path fill="url(#beam)" d="M0 102h1600v28H0zM0 356h1600v21H0z"/>
+  <g stroke="#46372d" stroke-width="16" opacity=".68"><path d="M118 0v775M425 0v775M1175 0v775M1480 0v775"/><path d="M0 174h1600M0 284h1600" stroke-width="7" opacity=".5"/></g>
+  <g opacity=".76"><use href="#box" x="28" y="404"/><use href="#box" x="160" y="404"/><use href="#box" x="292" y="404"/><use href="#box" x="-38" y="515"/><use href="#box" x="94" y="515"/><use href="#box" x="226" y="515"/><use href="#box" x="1340" y="405"/><use href="#box" x="1472" y="405"/><use href="#box" x="1604" y="405"/><use href="#box" x="1406" y="516"/><use href="#box" x="1538" y="516"/></g>
+  <path fill="url(#floor)" d="M0 638 420 570h760l420 68v362H0z"/>
+  <path d="m0 706 520-68m1080 68-520-68M0 820l650-164m950 164L950 656M0 956l760-284m840 284L840 672" stroke="#a06b45" stroke-opacity=".08" stroke-width="3"/>
+  <path fill="url(#grain)" d="M0 0h1600v1000H0z"/>
+  <path fill="#070809" fill-opacity=".58" d="M0 0h1600v1000H0z"/>
+</svg>

@@ -1,0 +1,2 @@
+// Development-only adapter. It intentionally does not simulate identity, cloud saves, or ad rewards.
+export function createDevPlatform(){return {mode:'ЛОКАЛЬНЫЙ СТЕНД · SDK/облако/реклама не подключены',name:'Гость',isAuthorized:async()=>false,authorize:async()=>false,getAccountStore:async()=>{throw Error('Облачное сохранение доступно только внутри Яндекс Игр')},rewardedVideo:async()=>{throw Error('Локальный стенд не засчитывает рекламу и не выдаёт монеты')}}}

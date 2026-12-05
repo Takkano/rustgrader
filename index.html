@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ru">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0a0c0e"><title>RustUp — собери свой арсенал</title><link rel="stylesheet" href="style.css"><script src="https://sdk.games.s3.yandex.net/sdk.js"></script></head>
+<body>
+<div class="app-shell">
+ <aside class="sidebar"><a class="brand" href="#cases" aria-label="RustUp — на главную"><span class="brand-mark">R</span><span>RUST<span class="brand-accent">UP</span><small>СОБЕРИ СВОЙ АРСЕНАЛ</small></span></a>
+  <div class="side-label">ИГРА</div><nav class="nav" aria-label="Разделы">
+   <button class="nav-item active" data-page="cases"><span>▦</span> Кейсы</button><button class="nav-item" data-page="upgrade"><span>↗</span> Апгрейд</button><button class="nav-item" data-page="farm"><span>◈</span> Фармилка</button><button class="nav-item" data-page="inventory"><span>▤</span> Инвентарь <b id="inventory-count">0</b></button><button class="nav-item" data-page="profile"><span>◉</span> Профиль</button>
+  </nav><div class="sidebar-bottom"><div class="online-dot"></div><span id="platform-label">Подключение…</span><div class="sidebar-note">Только виртуальные монеты<br>Предметы не выводятся в Steam</div></div>
+ </aside>
+ <main class="main"><header class="topbar"><div><div class="eyebrow" id="breadcrumb">ИГРА / КЕЙСЫ</div><h1 id="page-title">Выбери свой кейс</h1></div><div class="top-actions"><button class="wallet" aria-label="Текущий баланс"><span class="coin">●</span><strong id="balance">1 000</strong><span class="wallet-unit">монет</span></button><button class="avatar" data-go="profile">Г</button></div></header>
+ <section id="page-cases" class="page active"></section><section id="page-upgrade" class="page"></section><section id="page-farm" class="page"></section><section id="page-inventory" class="page"></section><section id="page-profile" class="page"></section>
+ <footer><span>RUSTUP <i>v1.0</i></span><span>Игровые цены и шансы постоянны и открыты</span></footer></main>
+</div>
+<dialog id="result-dialog" class="result-dialog"><div id="result-content"></div><button class="button button-primary" id="result-close">Продолжить</button></dialog>
+<div id="toast" class="toast" role="status" aria-live="polite"></div><script type="module" src="js/app.js"></script>
+</body></html>

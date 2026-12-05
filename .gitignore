@@ -1,0 +1,28 @@
+# Generated production bundle (rebuild with npm run build)
+/dist/
+
+# Dependencies and local caches
+node_modules/
+/.tmp/
+.cache/
+__pycache__/
+*.py[cod]
+
+# Browser/test output
+/artifacts/ui-smoke.png
+playwright-report/
+test-results/
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+*credentials*
+
+# Logs and coverage
+*.log
+coverage/
+
+# Unreadable local reference screenshots (not used by runtime or documentation)
+/roulette.jpeg
+/rustup.jpeg
