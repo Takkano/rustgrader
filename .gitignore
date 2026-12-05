@@ -1,5 +1,6 @@
 # Generated production bundle (rebuild with npm run build)
 /dist/
+/.vercel/
 
 # Dependencies and local caches
 node_modules/
